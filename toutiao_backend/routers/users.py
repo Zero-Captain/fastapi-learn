@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.users import User
-from schemas.users import UserRequest, UserAuthResponse, UserInfoRequest
+from schemas.users import UserRequest, UserAuthResponse, UserInfoRequest, UserUpdateRequest
 
 from config.db_conf import get_db
 from crud import users
@@ -52,3 +52,9 @@ async def get_user_info(user: User = Depends(get_current_user)):
 
     return success_response(message="获取用户信息成功", data=UserInfoRequest.model_validate(user))
 
+#修改用户信息：验证Token -> 更新（用户输入数据put提交 -> 请求体参数 -> 定义pydantic模型类） ->  响应结果
+@router.put("/update")
+async def update_user_info(user_data: UserUpdateRequest, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    user = await users.update_user(db, user.username, user_data)
+
+    return success_response(message="更新用户信息成功", data=UserInfoRequest.model_validate(user))
