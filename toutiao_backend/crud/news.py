@@ -1,6 +1,8 @@
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from cache.news_cache import get_categories_cache, set_categories_cache
 from models.news import Category, News
 
 

@@ -80,3 +80,17 @@ async def update_user(db: AsyncSession, username: str, user_data: UserUpdateRequ
     updated_user = await get_users_by_username(db, username)
     return updated_user
 
+#修改密码：验证旧密码 -》新密码加密-〉修改密码
+async def change_password(db: AsyncSession, user:User, old_password: str, new_password: str):
+    if not security.verify_password(old_password, user.password):
+        raise HTTPException(status_code=400, detail="旧密码错误")
+
+    new_password_hash = get_password_hash(new_password)
+    user.password = new_password_hash
+    #更新：由SQLAlchemy真正接管这个User对象，确保可以commit  规避session过期或关闭导致的不能提交的问题
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return True
+
+
